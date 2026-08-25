@@ -1,0 +1,31 @@
+JIBON TAILOR J9 - APK CAMERA FIX
+
+The HTML already uses:
+<input type="file" accept="image/*" capture="environment">
+
+This is correct for a browser/PWA. The installed APK screenshot shows
+"No permissions allowed". That means the Android WebView wrapper is not
+handling camera capture. HTML/manifest.json cannot grant Android runtime
+CAMERA permission to the APK wrapper.
+
+AndroidIDE/WebView APK requirements:
+1. AndroidManifest.xml:
+   <uses-permission android:name="android.permission.CAMERA" />
+
+2. Request CAMERA runtime permission on Android 6+.
+
+3. Set a WebChromeClient and implement:
+   onShowFileChooser(WebView, ValueCallback<Uri[]>, FileChooserParams)
+
+4. In onShowFileChooser(), inspect:
+   fileChooserParams.isCaptureEnabled()
+   and launch the camera intent when capture is requested.
+
+5. If the wrapper uses getUserMedia, also implement:
+   WebChromeClient.onPermissionRequest()
+   and grant only VIDEO_CAPTURE after CAMERA permission is granted.
+
+After rebuilding, App info -> Permissions should show Camera.
+
+Chrome/PWA printing is fixed in index.html: it no longer opens an
+about:blank print popup. It prints the invoice from the current document.
